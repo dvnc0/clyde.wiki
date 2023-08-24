@@ -1,3 +1,5 @@
+## Starting a Project
+
 Let's get started building our demo application. We'll build a small application to help demonstrate the possible functionality of Clyde.
 
 This example assumes you have installed Clyde using `composer require danc0/clyde` and have a PHP file named `devtool` in the project directory and a `templates/help.txt` file. The help file can be omitted and Clyde will use its default template, just remove the `helpTemplate` method from the example code.
