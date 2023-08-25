@@ -73,3 +73,59 @@ You can add a hidden command by using the `hiddenCommand` method and passing tru
 
 ### Events
 You can subscribe any command to an event by using the `subscribe` method and passing it a string name to subscribe to.
+
+## Another approach to commands
+
+It is possible to build commands and args in many ways here is another way below.
+
+```php
+<?php
+if (php_sapi_name() !== 'cli') {
+    exit;
+}
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+use Clyde\Application;
+use Clyde\Args\Arg_Flag;
+use Clyde\Commands\Command;
+
+$show_encoded_arg = Arg_Flag::create('show_encoded')
+	->help('Show the encoded value in the output.')
+	->shortName('s')
+	->setTo(true)
+	->defaultValue(false)
+	->save();
+
+$encode_command = Command::create('encode <string>')
+	->about('Encode the passed string with base64')
+	->action(function($args) {
+		print(base64_encode($args['string']) . "\n");
+		exit(0);
+	})
+	->save();
+
+$decode_command = Command::create('decode <string>')
+	->about('Decode the passed string with base64')
+	->arg($show_encoded_arg)
+	->action(function($args) {
+		if ($args['show_encoded']) {
+			print("Original value: {$args['string']}\n\n");
+		}
+		print(base64_decode($args['string']) . "\n");
+		exit(0);
+	})
+	->save();
+
+
+Application::create('devtool')
+    ->about('A small developer tool to help do some cool things')
+    ->version('1.0.0')
+    ->author('dvnc0')
+    ->website('https://github.com/dvnc0')
+    ->command($encode_command)
+    ->command($decode_command)
+    ->run();
+```
+
+You could also use a similar methodology using an MVP structured application with classes that return these objects into the main `Application`.
